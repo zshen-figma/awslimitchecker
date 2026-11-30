@@ -242,6 +242,7 @@ class _VpcService(_AwsService):
             alc_marker_path=['NextToken'],
             alc_data_path=['NetworkInterfaces'],
             alc_marker_param='NextToken',
+            MaxResults=1000,
             Filters=[{'Name': 'owner-id', 'Values': [self.current_account_id]}]
         )
 

@@ -754,7 +754,7 @@ class _Ec2Service(_AwsService):
 
     def _find_usage_networking_eni_sg(self):
         logger.debug("Getting usage for EC2 Network Interfaces")
-        ints = self.resource_conn.network_interfaces.all()
+        ints = self.resource_conn.network_interfaces.page_size(1000)
         for iface in ints:
             if iface.vpc is None:
                 continue
