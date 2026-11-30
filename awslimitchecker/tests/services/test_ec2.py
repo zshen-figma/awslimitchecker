@@ -853,7 +853,7 @@ class TestFindUsageNetworkingEniSg(object):
         mocks = fixtures.test_find_usage_networking_eni_sg
 
         mock_conn = Mock()
-        mock_conn.network_interfaces.all.return_value = mocks
+        mock_conn.network_interfaces.page_size.return_value = mocks
         cls = _Ec2Service(21, 43, {}, None)
         cls.resource_conn = mock_conn
         with patch('awslimitchecker.services.ec2.logger') as mock_logger:
@@ -874,7 +874,7 @@ class TestFindUsageNetworkingEniSg(object):
         assert sorted_usage[2].resource_id == 'if-3'
         assert sorted_usage[2].get_value() == 8
         assert mock_conn.mock_calls == [
-            call.network_interfaces.all()
+            call.network_interfaces.page_size(1000)
         ]
 
 

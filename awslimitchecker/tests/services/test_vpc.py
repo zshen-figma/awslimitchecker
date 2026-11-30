@@ -366,7 +366,11 @@ class Test_VpcService(object):
         response = result_fixtures.VPC.test_find_usage_network_interfaces
 
         mock_conn = Mock()
-        mock_conn.describe_network_interfaces.return_value = response
+        mock_conn.describe_network_interfaces.side_effect = [
+            {'NetworkInterfaces': [{'AvailabilityZone': 'us-east-2a'}],
+             'NextToken': 'page-2'},
+            response,
+        ]
 
         cls = _VpcService(21, 43, {}, None)
         cls._current_account_id = '0123456789'
@@ -374,14 +378,15 @@ class Test_VpcService(object):
 
         cls._find_usage_network_interfaces()
 
-        assert len(cls.limits['Network interfaces per Region']
-                   .get_current_usage()) == 1
-        assert cls.limits['Network interfaces per Region'].get_current_usage()[
-            0].get_value() == 1
+        usage = cls.limits['Network interfaces per Region'].get_current_usage()
+        assert [(item.resource_id, item.get_value()) for item in usage] == [
+            ('us-east-2a', 2)
+        ]
+        filters = [{'Name': 'owner-id', 'Values': ['0123456789']}]
         assert mock_conn.mock_calls == [
-            call.describe_network_interfaces(Filters=[{
-                'Name': 'owner-id', 'Values': ['0123456789']
-            }]),
+            call.describe_network_interfaces(Filters=filters, MaxResults=1000),
+            call.describe_network_interfaces(Filters=filters, MaxResults=1000,
+                                             NextToken='page-2'),
         ]
 
     def test_required_iam_permissions(self):
